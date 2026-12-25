@@ -190,9 +190,16 @@ def create_app(
     return app
 
 
+def _missing_fastapi_app(*_args: Any, **_kwargs: Any) -> Any:
+    raise RuntimeError(
+        "FastAPI is not installed in the active Python environment. "
+        "Run: python -m pip install -r python_api/requirements-api.txt"
+    )
+
+
 try:
     import fastapi as _fastapi  # noqa: F401
 except ImportError:  # pragma: no cover - allows importing pure helpers without FastAPI
-    app = None
+    app = _missing_fastapi_app
 else:
     app = create_app()
