@@ -12,6 +12,7 @@ import '../../data/local/hive_boxes.dart';
 import '../../data/local/user_prefs.dart';
 import 'sections/family_section.dart';
 import 'settings_strings.dart';
+import '../dev/python_engine_dev_screen.dart';
 import '../scanner/local_gemma_test_screen.dart';
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
@@ -241,6 +242,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               subtitle: const Text('Run built-in test suites for all 9 phases'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/dev/tests'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.verified_user_rounded, color: AppColors.cardBlue),
+              title: const Text('Embedded Python Diagnostics & Parity'),
+              subtitle: const Text('Health, custom Contract v1.0.0 scan & 6-case latency smoke'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const PythonEngineDevScreen(),
+                ),
+              ),
             ),
             const Divider(),
           ],

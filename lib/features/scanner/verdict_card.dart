@@ -13,6 +13,7 @@ import 'models/verdict.dart';
 import 'verdict_ui_state.dart';
 import 'widgets/action_list.dart';
 import 'widgets/disclaimer_footer.dart';
+import 'widgets/engine_status_banner.dart';
 import 'widgets/provider_chip.dart';
 import 'widgets/reason_list.dart';
 import 'widgets/score_gauge.dart';
@@ -179,6 +180,15 @@ class _VerdictCardState extends ConsumerState<VerdictCard>
                       ActionList(actions: primary.recommendedActions),
                       const SizedBox(height: AppSpacing.m12),
                       _footerRow(context, primary),
+                      if (primary.provider.provider == AiProvider.pythonEngine &&
+                          (primary.provider.model ?? '').contains('rules')) ...<Widget>[
+                        const SizedBox(height: AppSpacing.s8),
+                        const EngineStatusBanner(
+                          title: 'Rules-only mode',
+                          message:
+                              'Evaluated offline using verified KB and heuristic rules (no ML model binaries provisioned).',
+                        ),
+                      ],
                       _stateSpecific(context, t),
                       const SizedBox(height: AppSpacing.s8),
                       const DisclaimerFooter(),

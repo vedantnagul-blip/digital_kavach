@@ -20,3 +20,9 @@
 -keepattributes SourceFile,LineNumberTable
 -keep public class * extends java.lang.Exception
 -keepattributes *Annotation*
+
+# Digital Kavach embedded Python bridge (reflection-safe)
+-keep class com.digitalkavach.app.PythonBridge { *; }
+-keep class com.digitalkavach.app.PythonResourceInstaller { *; }
+-keep class com.chaquo.python.** { *; }
+-dontwarn com.chaquo.python.**
