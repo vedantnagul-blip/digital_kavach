@@ -124,6 +124,7 @@ class ScannerService {
         ScanSource source = ScanSource.paste,
         String? senderTitle,
         Map<String, String>? upiParams,
+        String? rawPayload,
         List<int>? imageBytes,
         String? imageMime,
         bool forceAi = false,
@@ -136,6 +137,7 @@ class ScannerService {
       source: source,
       senderTitle: senderTitle,
       upiParams: upiParams,
+      rawPayload: rawPayload,
       imageBytes: imageBytes,
       imageMime: imageMime,
       langCode: lang,
@@ -215,6 +217,7 @@ class ScannerService {
       textToScan,
       source: ScanSource.qr,
       upiParams: payload.toRuleParams(),
+      rawPayload: rawQr,
     );
 
     return (payload: payload, result: res);

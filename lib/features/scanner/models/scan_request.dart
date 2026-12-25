@@ -10,6 +10,7 @@ class ScanRequest {
     this.imageBytes,
     this.imageMime,
     this.upiParams,
+    this.rawPayload,
     this.langCode = 'en',
     this.tier1Hints = const <RuleHit>[],
     this.knowledgeBase = '',
@@ -18,6 +19,7 @@ class ScanRequest {
   final String text;
   final String? senderTitle;
   final Map<String, String>? upiParams;
+  final String? rawPayload;
   final ScanSource source;
   final String langCode;
 

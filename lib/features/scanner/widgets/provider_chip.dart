@@ -30,6 +30,11 @@ class ProviderChip extends StatelessWidget {
           label: info.model == null ? 'Gemma 2B (Local)' : 'Gemma · ${info.model}',
           icon: Icons.bolt_rounded,
         );
+      case AiProvider.pythonEngine:
+        return InfoChip(
+          label: info.model == null ? 'Kavach Python' : 'Python · ${info.model}',
+          icon: Icons.verified_user_rounded,
+        );
       case AiProvider.cached:
         return const InfoChip(
           label: 'Cached verdict',

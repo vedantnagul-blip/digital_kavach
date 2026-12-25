@@ -428,6 +428,7 @@ import 'circuit_breaker.dart';
 import 'gemini_provider.dart';
 import 'gemma_plugin_service.dart';
 import 'grok_provider.dart';
+import 'python_backend_provider.dart';
 import 'threat_memory_store.dart';
 
 final Provider<AiRouter> aiRouterProvider = Provider<AiRouter>((Ref ref) {
@@ -442,6 +443,7 @@ final Provider<AiRouter> aiRouterProvider = Provider<AiRouter>((Ref ref) {
     budget: BudgetGuard(aiBox),
     firestore: FirebaseFirestore.instance,
     gemmaService: ref.watch(gemmaPluginServiceProvider),
+    pythonProvider: ref.watch(pythonBackendProvider),
   );
 });
 
@@ -481,6 +483,7 @@ class AiRouter {
     required this.budget,
     required this.firestore,
     required this.gemmaService,
+    this.pythonProvider,
   });
 
   final VerdictCache cache;
@@ -492,11 +495,14 @@ class AiRouter {
   final BudgetGuard budget;
   final FirebaseFirestore firestore;
   final GemmaPluginService gemmaService;
+  final PythonBackendProvider? pythonProvider;
 
   /// SMART HYBRID SCAN:
   /// 1. Always run offline rules first (5 ms)
-  /// 2. If Gemma on-device model is active, run 100% offline Gemma analysis
-  /// 3. Cloud AI (Gemini / ChatGPT / Grok) is commented out
+  /// 2. If configured, call Digital Kavach Python FastAPI engine and merge
+  ///    (Tier-1 RED is never downgraded)
+  /// 3. If Gemma on-device model is active, run 100% offline Gemma analysis
+  /// 4. Cloud AI (Gemini / ChatGPT / Grok) is commented out
   Future<HybridScanResult> hybridAnalyze(
       ScanRequest req,
       RuleEngine ruleEngine, {
@@ -540,7 +546,33 @@ class AiRouter {
     }
 
     // ============================================================
-    // STEP 3: ON-DEVICE GEMMA 2B EDGE AI (Deep Analysis)
+    // STEP 3: DIGITAL KAVACH PYTHON FASTAPI ENGINE (if configured)
+    // ============================================================
+    if (pythonProvider != null && prefs.consentAi != false) {
+      try {
+        final Verdict pyVerdict = await pythonProvider!.analyze(req);
+        final Verdict merged =
+            VerdictBuild.mergeTier1AndAi(tier1Verdict, pyVerdict);
+        AppLogger.i(
+          'Hybrid: Python engine merged verdict=${merged.verdict.wire} '
+          'score=${merged.riskScore} (tier1=${tier1.score}, py=${pyVerdict.riskScore})',
+          tag: 'ai',
+        );
+        return HybridScanResult(
+          finalVerdict: merged,
+          tier1Result: tier1,
+          aiVerdict: pyVerdict,
+        );
+      } on KavachException catch (e) {
+        AppLogger.w(
+          'Python engine unavailable, falling back to on-device scan: $e',
+          tag: 'ai',
+        );
+      }
+    }
+
+    // ============================================================
+    // STEP 4: ON-DEVICE GEMMA 2B EDGE AI (Deep Analysis)
     // ============================================================
     if (gemmaService.isReady) {
       AppLogger.i('Invoking 100% Offline Edge AI: Gemma 2B INT4', tag: 'ai');

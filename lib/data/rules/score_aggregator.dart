@@ -14,9 +14,10 @@ extension VerdictLevelX on VerdictLevel {
   static VerdictLevel fromWire(String s) {
     switch (s.toUpperCase()) {
       case 'SCAM':       return VerdictLevel.red;
-      case 'SUSPICIOUS': return VerdictLevel.amber;
+      case 'SUSPICIOUS':
+      case 'UNVERIFIED': return VerdictLevel.amber;
       case 'SAFE':       return VerdictLevel.green;
-      default:           return VerdictLevel.green;
+      default:           return VerdictLevel.amber;
     }
   }
 }

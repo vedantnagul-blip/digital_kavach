@@ -4,27 +4,30 @@ import '../../../data/rules/rule.dart';
 import '../../../data/rules/score_aggregator.dart';
 
 /// Which engine produced this verdict.
-enum AiProvider { tier1, gemini, grok, gemma, cached }
+enum AiProvider { tier1, gemini, grok, gemma, pythonEngine, cached }
 
 extension AiProviderX on AiProvider {
   String get wire {
     switch (this) {
-      case AiProvider.tier1:  return 'tier1';
-      case AiProvider.gemini: return 'gemini';
-      case AiProvider.grok:   return 'grok';
-      case AiProvider.gemma:  return 'gemma';
-      case AiProvider.cached: return 'cached';
+      case AiProvider.tier1:        return 'tier1';
+      case AiProvider.gemini:       return 'gemini';
+      case AiProvider.grok:         return 'grok';
+      case AiProvider.gemma:        return 'gemma';
+      case AiProvider.pythonEngine: return 'python_engine';
+      case AiProvider.cached:       return 'cached';
     }
   }
   static AiProvider fromWire(String? s) {
     switch (s) {
-      case 'gemini': return AiProvider.gemini;
+      case 'gemini':        return AiProvider.gemini;
       case 'grok':
       case 'chatgpt':
-      case 'openai':  return AiProvider.grok;
-      case 'gemma':  return AiProvider.gemma;
-      case 'cached': return AiProvider.cached;
-      default:       return AiProvider.tier1;
+      case 'openai':        return AiProvider.grok;
+      case 'gemma':         return AiProvider.gemma;
+      case 'python_engine':
+      case 'python':        return AiProvider.pythonEngine;
+      case 'cached':        return AiProvider.cached;
+      default:              return AiProvider.tier1;
     }
   }
 }
