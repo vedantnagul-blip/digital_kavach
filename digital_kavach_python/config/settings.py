@@ -5,10 +5,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DATA = ROOT / "data"
-KB = ROOT / "knowledge_base"
-MODELS = ROOT / "models" / "saved"
-REPORTS = ROOT / "reports"
+DATA = Path(os.environ.get("DK_DATA_DIR", str(ROOT / "data")))
+KB = Path(os.environ.get("DK_KB_DIR", str(ROOT / "knowledge_base")))
+MODELS = Path(os.environ.get("DK_MODELS_DIR", str(ROOT / "models" / "saved")))
+REPORTS = Path(os.environ.get("DK_REPORTS_DIR", str(ROOT / "reports")))
 DATA_REPORTS = DATA / "reports"
 
 
@@ -42,11 +42,18 @@ class Settings:
 
     def resolved_db_path(self) -> Path:
         p = self.db_path if self.db_path.is_absolute() else ROOT / self.db_path
-        p.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            p.parent.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
         return p
 
 
 SETTINGS = Settings()
 for _d in (DATA / "raw", DATA / "processed", DATA / "external", DATA / "synthetic",
            DATA_REPORTS, MODELS, REPORTS):
-    _d.mkdir(parents=True, exist_ok=True)
+    try:
+        _d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        # Read-only packaging environments (e.g. Android APK assets) must not crash on import.
+        pass

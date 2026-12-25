@@ -7,7 +7,10 @@ import 'package:hive/hive.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/widgets/kavach_button.dart';
+import '../../../data/detection/python_detection_models.dart';
+import '../../../data/detection/python_detection_service.dart';
 import '../../../data/local/hive_boxes.dart';
+import '../../scanner/widgets/engine_status_banner.dart';
 import '../../sentinel/feed/feed_controller.dart';
 import '../sentinel_controller.dart';
 import 'oem_guide_sheet.dart';
@@ -22,6 +25,7 @@ class HealthCenterScreen extends ConsumerWidget {
     final statusAsync = ref.watch(sentinelControllerProvider);
     final status = statusAsync.valueOrNull ?? SentinelStatus.empty;
     final controller = ref.read(sentinelControllerProvider.notifier);
+    final pyHealthAsync = ref.watch(pythonEngineHealthProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -30,7 +34,10 @@ class HealthCenterScreen extends ConsumerWidget {
           IconButton(
             icon: const Icon(Icons.refresh_rounded),
             tooltip: 'Refresh Status',
-            onPressed: () => controller.refresh(),
+            onPressed: () {
+              controller.refresh();
+              ref.invalidate(pythonEngineHealthProvider);
+            },
           ),
         ],
       ),
@@ -100,6 +107,53 @@ class HealthCenterScreen extends ConsumerWidget {
                 : 'Paused by user (Tap to enable)',
             status.enabled,
             onTap: () => controller.setEnabled(!status.enabled),
+          ),
+          const SizedBox(height: AppSpacing.m12),
+          pyHealthAsync.when(
+            loading: () => const EngineStatusBanner(
+              title: 'Checking Python engine...',
+              message: 'Verifying embedded runtime, knowledge base, and model status.',
+            ),
+            error: (_, __) => EngineStatusBanner.fromHealth(
+              EngineHealth.unavailable('Could not query embedded Python bridge'),
+              onRetry: () => ref.invalidate(pythonEngineHealthProvider),
+            ),
+            data: (EngineHealth pyHealth) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                EngineStatusBanner.fromHealth(
+                  pyHealth,
+                  onRetry: pyHealth.isReady
+                      ? null
+                      : () => ref.invalidate(pythonEngineHealthProvider),
+                ),
+                const SizedBox(height: AppSpacing.s8),
+                _statusTile(
+                  theme,
+                  'Knowledge Base (5 JSON files)',
+                  pyHealth.knowledgeBaseOk ? 'SHA-256 verified' : 'Not loaded / unavailable',
+                  pyHealth.knowledgeBaseOk,
+                ),
+                _statusTile(
+                  theme,
+                  'Local ML Models',
+                  pyHealth.mlInferenceEnabled
+                      ? 'Provisioned model binaries active'
+                      : 'Rules-only mode (no .joblib binaries)',
+                  pyHealth.mlInferenceEnabled,
+                ),
+                _statusTile(
+                  theme,
+                  'Offline Threat DB (SQLite)',
+                  pyHealth.databasePopulated
+                      ? 'Populated & readable'
+                      : (pyHealth.databasePresent
+                          ? 'Empty schema (KB rules still active)'
+                          : 'Not provisioned (KB rules still active)'),
+                  pyHealth.databasePopulated,
+                ),
+              ],
+            ),
           ),
           const SizedBox(height: AppSpacing.l16),
           KavachButton(

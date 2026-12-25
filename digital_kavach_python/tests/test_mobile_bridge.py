@@ -160,6 +160,60 @@ class MobileBridgeTests(unittest.TestCase):
             self.assertTrue(info["populated"])
             self.assertEqual(info["tables"]["threat_indicators"], 1)
 
+    def test_security_negative_cases(self) -> None:
+        from models.prediction import load_model
+
+        # Path-traversal model names must be rejected.
+        with self.assertRaises(ValueError):
+            load_model("../secret")
+        with self.assertRaises(ValueError):
+            load_model("sub/model")
+
+        # Tampered KB JSON must report unavailable, never SAFE.
+        with tempfile.TemporaryDirectory() as tmp:
+            kb = Path(tmp)
+            for name in (
+                "brand_domains.json",
+                "verified_domains.json",
+                "indian_scam_patterns.json",
+                "scam_taxonomy.json",
+                "imported_rules_v5_original.json",
+            ):
+                (kb / name).write_text("{corrupt-json", encoding="utf-8")
+            bad = MobileDetectionAdapter(kb_dir=kb)
+            self.assertEqual(bad.initialize()["status"], "unavailable")
+            resp = bad.scan({"type": "message", "value": "hello"})
+            self.assertEqual(resp.status, "runtime_unavailable")
+            self.assertIsNone(resp.result)
+
+        # Dangerous URI schemes must never crash or return SAFE.
+        for uri in ("javascript:alert(1)", "file:///etc/passwd"):
+            resp = self.adapter.scan({"type": "url", "value": uri})
+            self.assertEqual(resp.status, "ok")
+            assert resp.result is not None
+            self.assertNotEqual(resp.result["verdict"], "SAFE")
+
+        # Null-byte and 50k-character stress message must complete safely.
+        stress = self.adapter.scan({"type": "message", "value": ("abc\x00def " * 6000)[:50_000]})
+        self.assertEqual(stress.status, "ok")
+        assert stress.result is not None
+        self.assertIn(stress.result["verdict"], {"SAFE", "SUSPICIOUS", "SCAM", "UNVERIFIED"})
+
+        # Injected engine exception must never become SAFE.
+        class _BoomEngine:
+            def scan(self, *_args, **_kwargs):
+                raise RuntimeError("boom")
+
+            def scan_domain(self, *_args, **_kwargs):
+                raise RuntimeError("boom")
+
+        boom_adapter = MobileDetectionAdapter()
+        boom_adapter._engine = _BoomEngine()
+        err_resp = boom_adapter.scan({"type": "message", "value": "test"})
+        self.assertEqual(err_resp.status, "error")
+        self.assertIsNone(err_resp.result)
+        self.assertEqual(err_resp.error.code, "scan_failed")
+
 
 if __name__ == "__main__":
     unittest.main()

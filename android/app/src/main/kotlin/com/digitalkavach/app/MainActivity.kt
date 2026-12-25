@@ -8,12 +8,14 @@ import java.io.File
 
 class MainActivity : FlutterActivity() {
     private var sentinelBridge: SentinelBridge? = null
+    private var pythonBridge: PythonBridge? = null
     private var llmInference: LlmInference? = null
     private val LLM_CHANNEL = "com.digitalkavach.app/edge_llm"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         sentinelBridge = SentinelBridge(applicationContext, flutterEngine)
+        pythonBridge = PythonBridge(applicationContext, flutterEngine)
 
         // On-Device Edge AI Method Channel (Gemma via Google MediaPipe)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, LLM_CHANNEL).setMethodCallHandler { call, result ->
@@ -68,5 +70,11 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    override fun onDestroy() {
+        pythonBridge?.dispose()
+        pythonBridge = null
+        super.onDestroy()
     }
 }

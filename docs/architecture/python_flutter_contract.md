@@ -1,6 +1,6 @@
 # Python ↔ Flutter Versioned Contract (`v1.0.0`)
 
-**Status:** Frozen for `digital_kavach_python/mobile_bridge/schemas.py` (`SCHEMA_VERSION = "1.0.0"`).
+**Status:** **FROZEN `v1.0.0`** — Enforced identically across `digital_kavach_python/mobile_bridge/schemas.py`, `android/app/src/main/kotlin/com/digitalkavach/app/PythonBridge.kt`, and `lib/data/detection/python_detection_models.dart`.
 **Rule:** Any breaking field change requires bumping the major version and updating both Python tests and Flutter contract tests together.
 
 ## Request Envelope

@@ -1,0 +1,990 @@
+{
+  "msg_en_kyc_otp_01": {
+    "status": "ok",
+    "verdict": "SCAM",
+    "risk_score": 90.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 100.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "explicit_otp_disclosure_request",
+      "imported_rules_behaviour",
+      "multi_group_behaviour",
+      "pattern_IN-BANK-001",
+      "pattern_IN-SIM-001"
+    ]
+  },
+  "msg_en_kyc_link_02": {
+    "status": "ok",
+    "verdict": "SCAM",
+    "risk_score": 72.95,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 68.0,
+      "domain_reputation_risk": 77,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "embedded_brand_deceptive_subdomain",
+      "embedded_credential_token_in_host",
+      "embedded_credential_token_in_path",
+      "embedded_domain_lure_vocabulary",
+      "embedded_multiple_domain_lures",
+      "imported_rules_behaviour",
+      "kyc_block_threat_with_link",
+      "multi_group_behaviour"
+    ]
+  },
+  "msg_en_digital_arrest_03": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 21.6,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 24.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour",
+      "multi_group_behaviour"
+    ]
+  },
+  "msg_en_lottery_04": {
+    "status": "ok",
+    "verdict": "SCAM",
+    "risk_score": 90.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 100.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour",
+      "multi_group_behaviour",
+      "pattern_IN-EDU-001",
+      "pattern_IN-INV-001",
+      "pattern_IN-JOB-001"
+    ]
+  },
+  "msg_en_electricity_05": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 10.2,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 11.33,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour"
+    ]
+  },
+  "msg_en_job_task_06": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 5.4,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 6.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour"
+    ]
+  },
+  "msg_en_fake_challan_07": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 14.4,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 16.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour"
+    ]
+  },
+  "msg_en_upi_pin_08": {
+    "status": "ok",
+    "verdict": "SCAM",
+    "risk_score": 90.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 100.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour",
+      "multi_group_behaviour",
+      "pattern_IN-ECOM-001",
+      "pattern_IN-UPI-001",
+      "upi_collect_to_receive_refund"
+    ]
+  },
+  "msg_en_remote_app_09": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 30.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 16.67,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour",
+      "multi_group_behaviour"
+    ]
+  },
+  "msg_en_card_cvv_10": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 36.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 40,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "explicit_otp_disclosure_request"
+    ]
+  },
+  "msg_en_loan_11": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "msg_en_sim_block_12": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 48.3,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 53.67,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "explicit_otp_disclosure_request",
+      "imported_rules_behaviour",
+      "multi_group_behaviour"
+    ]
+  },
+  "msg_en_crypto_13": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "msg_en_courier_14": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 38.15,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 42.0,
+      "domain_reputation_risk": 35,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "delivery_details_update_link",
+      "embedded_brand_typosquat",
+      "imported_rules_behaviour"
+    ]
+  },
+  "msg_en_income_tax_15": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "msg_en_pan_link_16": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 33.25,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 50.67,
+      "domain_reputation_risk": 19,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "embedded_credential_token_in_host",
+      "embedded_domain_lure_vocabulary",
+      "imported_rules_behaviour",
+      "multi_group_behaviour",
+      "pattern_IN-SMS-001"
+    ]
+  },
+  "msg_en_fedex_17": {
+    "status": "ok",
+    "verdict": "SCAM",
+    "risk_score": 78.0,
+    "confidence": 0.75,
+    "dimensions": {
+      "message_content_risk": 63.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour",
+      "multi_group_behaviour",
+      "pattern_IN-GOV-001"
+    ]
+  },
+  "msg_en_whatsapp_otp_18": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 42.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 46.67,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "explicit_otp_disclosure_request",
+      "imported_rules_behaviour"
+    ]
+  },
+  "msg_en_sextortion_19": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 7.8,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 8.67,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour"
+    ]
+  },
+  "msg_en_fastag_20": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 28.05,
+    "confidence": 0.6,
+    "dimensions": {
+      "message_content_risk": 11.0,
+      "domain_reputation_risk": 42,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "embedded_credential_token_in_host",
+      "embedded_credential_token_in_path",
+      "embedded_domain_lure_vocabulary",
+      "embedded_multiple_domain_lures",
+      "imported_rules_behaviour"
+    ]
+  },
+  "msg_en_guard_otp_21": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "legitimate_context_guard"
+    ]
+  },
+  "msg_en_guard_credit_22": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "legitimate_context_guard"
+    ]
+  },
+  "msg_en_guard_debit_23": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "legitimate_context_guard"
+    ]
+  },
+  "msg_en_guard_stmt_24": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "legitimate_context_guard"
+    ]
+  },
+  "msg_en_benign_chat_25": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "msg_en_benign_delivery_26": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "msg_en_benign_doctor_27": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "msg_en_benign_college_28": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "msg_hi_kyc_otp_29": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 47.4,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 52.67,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "explicit_otp_disclosure_request",
+      "imported_rules_behaviour"
+    ]
+  },
+  "msg_hi_lottery_30": {
+    "status": "ok",
+    "verdict": "SCAM",
+    "risk_score": 90.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 100.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour",
+      "multi_group_behaviour",
+      "pattern_IN-EDU-001",
+      "pattern_IN-INV-001",
+      "pattern_IN-JOB-001"
+    ]
+  },
+  "msg_hi_electricity_31": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 18.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 20.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour",
+      "multi_group_behaviour"
+    ]
+  },
+  "msg_hi_guard_otp_32": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "legitimate_context_guard"
+    ]
+  },
+  "msg_hi_benign_33": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "msg_mr_kyc_otp_34": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 6.3,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 7.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour"
+    ]
+  },
+  "msg_mr_electricity_35": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 30.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 8,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "multi_group_behaviour"
+    ]
+  },
+  "msg_mr_guard_otp_36": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "legitimate_context_guard"
+    ]
+  },
+  "msg_mr_benign_37": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "msg_hinglish_kyc_38": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 6.3,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 7.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour"
+    ]
+  },
+  "msg_hinglish_benign_39": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "msg_with_sender_40": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 32.55,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 6.33,
+      "domain_reputation_risk": 54,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "embedded_brand_alias_lookalike",
+      "embedded_credential_token_in_host",
+      "embedded_domain_lure_vocabulary",
+      "imported_rules_behaviour"
+    ]
+  },
+  "url_unknown_41": {
+    "status": "ok",
+    "verdict": "UNVERIFIED",
+    "risk_score": 17.1,
+    "confidence": 0.6,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 19,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "credential_token_in_path",
+      "domain_lure_vocabulary"
+    ]
+  },
+  "url_sbi_lookalike_42": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 69.3,
+    "confidence": 0.8,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 77,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "brand_deceptive_subdomain",
+      "credential_token_in_host",
+      "credential_token_in_path",
+      "domain_lure_vocabulary",
+      "multiple_domain_lures"
+    ]
+  },
+  "url_fake_gov_43": {
+    "status": "ok",
+    "verdict": "SCAM",
+    "risk_score": 90.0,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 100.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "brand_deceptive_subdomain",
+      "domain_lure_vocabulary",
+      "fake_government_domain"
+    ]
+  },
+  "url_ip_host_44": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 62.1,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 69,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "credential_token_in_path",
+      "domain_lure_vocabulary",
+      "ip_literal_host",
+      "ip_literal_host"
+    ]
+  },
+  "url_punycode_45": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 59.4,
+    "confidence": 0.8,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 66,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "brand_punycode",
+      "brand_typosquat",
+      "credential_token_in_path",
+      "punycode_host"
+    ]
+  },
+  "url_at_symbol_46": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 57.6,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 64,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "at_symbol_in_url",
+      "credential_token_in_host",
+      "credential_token_in_path",
+      "domain_lure_vocabulary"
+    ]
+  },
+  "url_short_lure_47": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 35.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 32,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "domain_lure_vocabulary",
+      "multiple_domain_lures"
+    ]
+  },
+  "url_apk_download_48": {
+    "status": "ok",
+    "verdict": "UNVERIFIED",
+    "risk_score": 19.8,
+    "confidence": 0.6,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 22,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "domain_lure_vocabulary",
+      "downloadable_file_in_path"
+    ]
+  },
+  "url_https_official_49": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "url_javascript_50": {
+    "status": "ok",
+    "verdict": "UNVERIFIED",
+    "risk_score": 0.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "malformed_url"
+    ]
+  },
+  "dom_sbi_fake_51": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 60.3,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 67,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "brand_deceptive_subdomain",
+      "domain_lure_vocabulary",
+      "multiple_domain_lures"
+    ]
+  },
+  "dom_hdfc_fake_52": {
+    "status": "ok",
+    "verdict": "SCAM",
+    "risk_score": 75.6,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 84,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "brand_alias_lookalike",
+      "brand_deceptive_subdomain",
+      "domain_lure_vocabulary"
+    ]
+  },
+  "dom_gov_official_53": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "brand_official_domain",
+      "verified_domain"
+    ]
+  },
+  "dom_unknown_54": {
+    "status": "ok",
+    "verdict": "UNVERIFIED",
+    "risk_score": 0.0,
+    "confidence": 0.35,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": []
+  },
+  "auto_url_55": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 37.8,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 42,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "credential_token_in_host",
+      "credential_token_in_path",
+      "domain_lure_vocabulary",
+      "multiple_domain_lures"
+    ]
+  },
+  "auto_upi_56": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "upi_amount_present",
+      "upi_payment_intent"
+    ]
+  },
+  "auto_msg_57": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 40.2,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 44.67,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "explicit_otp_disclosure_request",
+      "imported_rules_behaviour"
+    ]
+  },
+  "qr_upi_normal_58": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "upi_amount_present",
+      "upi_payment_intent"
+    ]
+  },
+  "qr_upi_collect_note_59": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 0.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "upi_amount_present",
+      "upi_payment_intent"
+    ]
+  },
+  "qr_url_60": {
+    "status": "ok",
+    "verdict": "SUSPICIOUS",
+    "risk_score": 60.3,
+    "confidence": 0.65,
+    "dimensions": {
+      "message_content_risk": 0.0,
+      "domain_reputation_risk": 67,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "brand_deceptive_subdomain",
+      "domain_lure_vocabulary",
+      "multiple_domain_lures"
+    ]
+  },
+  "qr_plain_text_61": {
+    "status": "ok",
+    "verdict": "SCAM",
+    "risk_score": 90.0,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 100.0,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "explicit_otp_disclosure_request",
+      "imported_rules_behaviour",
+      "multi_group_behaviour",
+      "pattern_IN-BANK-001",
+      "pattern_IN-SIM-001"
+    ]
+  },
+  "msg_mixed_clause_negation_62": {
+    "status": "ok",
+    "verdict": "SAFE",
+    "risk_score": 11.4,
+    "confidence": 0.5,
+    "dimensions": {
+      "message_content_risk": 12.67,
+      "domain_reputation_risk": 0.0,
+      "sender_authenticity_risk": 0.0,
+      "verified_threat_intelligence": 0.0
+    },
+    "indicator_ids": [
+      "imported_rules_behaviour",
+      "multi_group_behaviour"
+    ]
+  }
+}

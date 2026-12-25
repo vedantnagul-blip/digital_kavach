@@ -416,6 +416,8 @@ import '../../core/utils/app_logger.dart';
 import '../../data/local/hive_boxes.dart';
 import '../../data/local/user_prefs.dart';
 import '../../data/local/verdict_cache.dart';
+import '../detection/python_detection_models.dart';
+import '../detection/python_detection_service.dart';
 import '../../data/rules/rule_engine.dart';
 import '../../data/rules/score_aggregator.dart';
 import '../../features/scanner/models/scan_request.dart';
@@ -444,6 +446,7 @@ final Provider<AiRouter> aiRouterProvider = Provider<AiRouter>((Ref ref) {
     firestore: FirebaseFirestore.instance,
     gemmaService: ref.watch(gemmaPluginServiceProvider),
     pythonProvider: ref.watch(pythonBackendProvider),
+    embeddedPythonService: ref.watch(pythonDetectionServiceProvider),
   );
 });
 
@@ -484,6 +487,7 @@ class AiRouter {
     required this.firestore,
     required this.gemmaService,
     this.pythonProvider,
+    this.embeddedPythonService,
   });
 
   final VerdictCache cache;
@@ -496,13 +500,14 @@ class AiRouter {
   final FirebaseFirestore firestore;
   final GemmaPluginService gemmaService;
   final PythonBackendProvider? pythonProvider;
+  final PythonDetectionService? embeddedPythonService;
 
   /// SMART HYBRID SCAN:
-  /// 1. Always run offline rules first (5 ms)
-  /// 2. If configured, call Digital Kavach Python FastAPI engine and merge
-  ///    (Tier-1 RED is never downgraded)
-  /// 3. If Gemma on-device model is active, run 100% offline Gemma analysis
-  /// 4. Cloud AI (Gemini / ChatGPT / Grok) is commented out
+  /// 1. Run offline rules first (fast-path RED >= 85; kept until Android parity runs)
+  /// 2. Run embedded Android Python engine (Contract v1.0.0) if linked
+  /// 3. If configured, call interim Python FastAPI engine and merge
+  /// 4. If Gemma on-device model is active, run 100% offline Gemma analysis
+  /// 5. Cloud AI (Gemini / ChatGPT / Grok) is commented out
   Future<HybridScanResult> hybridAnalyze(
       ScanRequest req,
       RuleEngine ruleEngine, {
@@ -542,6 +547,40 @@ class AiRouter {
         tier1Result: tier1,
         aiSkipped: true,
         aiSkipReason: 'Tier-1 High Confidence Offline Red',
+      );
+    }
+
+    // ============================================================
+    // STEP 2.5: EMBEDDED ANDROID PYTHON ENGINE (Contract v1.0.0)
+    // Authoritative verbatim result when Chaquopy runtime is linked.
+    // ============================================================
+    if (embeddedPythonService != null) {
+      final DetectionEnvelope env =
+          await embeddedPythonService!.scanRequest(req);
+      if (env.status == DetectionStatus.ok && env.result != null) {
+        final Verdict pyVerdict = env.result!.toVerdict();
+        AppLogger.i(
+          'Hybrid: Embedded Python authoritative verdict=${pyVerdict.verdict.wire} '
+          'score=${pyVerdict.riskScore} model=${pyVerdict.provider.model}',
+          tag: 'ai',
+        );
+        return HybridScanResult(
+          finalVerdict: pyVerdict,
+          tier1Result: tier1,
+          aiVerdict: pyVerdict,
+        );
+      }
+      if (env.status == DetectionStatus.incomplete && env.result != null) {
+        final Verdict unverified = env.result!.toVerdict();
+        return HybridScanResult(
+          finalVerdict: unverified,
+          tier1Result: tier1,
+          aiVerdict: unverified,
+        );
+      }
+      AppLogger.i(
+        'Embedded Python unavailable (${env.error?.code}); falling back.',
+        tag: 'ai',
       );
     }
 

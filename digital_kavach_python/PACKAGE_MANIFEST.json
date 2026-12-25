@@ -17,7 +17,10 @@
     "models/saved/*.metadata.json",
     "knowledge_base/*.json",
     "mobile_bridge/",
-    "tests/test_mobile_bridge.py"
+    "tests/test_mobile_bridge.py",
+    "tests/parity_corpus.json",
+    "tests/parity_golden_desktop.json",
+    "tests/test_parity_corpus.py"
   ],
   "excluded_modules": [
     "app.py (Streamlit UI)",
@@ -47,7 +50,8 @@
     "features/text_features.py: moved sklearn imports inside training-only build_*_pipeline() helpers",
     "models/prediction.py: lazy-imported joblib and numpy inside load_model/predict functions",
     "datasets/preprocessing.py: made tldextract optional with documented multi-part suffix fallback",
-    "database/repository.py: made SQLAlchemy ORM imports optional; ThreatIndex uses stdlib sqlite3"
+    "database/repository.py: made SQLAlchemy ORM imports optional; ThreatIndex uses stdlib sqlite3",
+    "config/settings.py: honor DK_DATA_DIR, DK_KB_DIR, DK_MODELS_DIR env overrides and guard mkdir() against OSError"
   ],
   "dependencies": {
     "recommended_android_runtime": [
@@ -137,12 +141,18 @@
   },
   "desktop_test_results": {
     "command": "python3 -m unittest discover -s digital_kavach_python/tests -v",
-    "python_version": "3.11.2",
-    "passed": 9,
+    "python_version": "3.11.2 (stdlib only, rules-only mode)",
+    "passed": 11,
     "failed": 0,
     "skipped": 0,
-    "sample_message_verdict": "SCAM",
-    "sample_message_score": 90.0
+    "parity_corpus_cases": 62,
+    "latency_desktop_ms": {
+      "cold_init": 48.22,
+      "warm_median": 6.22,
+      "warm_p95": 8.32,
+      "warm_max": 109.47
+    },
+    "note": "Desktop Python 3.11.2 only; Android/Chaquopy benchmarks are PENDING LOCAL ANDROID EXECUTION."
   },
   "android_runtime_verification": {
     "status": "UNVERIFIED",
@@ -155,8 +165,7 @@
     "README.md": "081463ddd95317559a2aace972f12ee05775e2be45a5bbd74065ff85cffdb0b9",
     "config/__init__.py": "125be4cbb839efefa73db3116cc2aa43d34b4914906f9e4877e8dab4572eb04d",
     "config/logging_config.py": "87c6c0e136c2e89edbf6793c5dbc9891bd7db9e51222b31dd92bdc489c1bae5f",
-    "config/settings.py": "14a632bf54a36133dd53f131849a9f01053611205b3f7a4468f53a6dc9220bad",
-    "data/processed/digital_kavach.db": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "config/settings.py": "a4c94654cedcf036062156da3d92d5b3f9d3223e80a166892ba585541631f3bb",
     "database/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "database/connection.py": "545625de7f462597bfbd55f67ace799b6f8f9d9e346823d3ca72acef2e2e5255",
     "database/models.py": "502a59ce46aaf178e831c7c80c1c90b0edb6ba4ed5630c64f983763caaff629e",
@@ -191,6 +200,9 @@
     "models/saved/url_model.metadata.json": "48bca194866ce8d263cb8043195543f5bf256a86940e9e6bda1513af5f3423c5",
     "requirements-android.txt": "947bdf545defa3861467648b27e1d73e31058e0f7b89fc52467505cccc5f4f0c",
     "requirements-development.txt": "423eea7481c2d77914cc3df5d13b51a35974ebce0c64a4b19944bcae2f8ae16a",
-    "tests/test_mobile_bridge.py": "2323018ee41733d325309cdefe8025f31e073ee6a54a29bf835c784cac26582d"
+    "tests/parity_corpus.json": "bfe6041f35d26881752111a93b521556568d04e1b9708b5eff6e56caf8f4a790",
+    "tests/parity_golden_desktop.json": "5b5091502e5eb0e7b9eab7c0b541c9e518c5174fcacbd8688f8281325cf2d722",
+    "tests/test_mobile_bridge.py": "4396a7da34fad2c011b3980426620f321a780fbf86f5ed1d93f69faa4e1c5f63",
+    "tests/test_parity_corpus.py": "fc876571bc0673b8c21c7be16319cc982627426795144851b8a774a2ab83baad"
   }
 }

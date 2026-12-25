@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <exclude domain="file" path="kavach_py/db" />
+    <exclude domain="file" path="kavach_py/models" />
+    <exclude domain="file" path="models" />
+    <exclude domain="sharedpref" path="kavach_sentinel_queue.xml" />
+</full-backup-content>
