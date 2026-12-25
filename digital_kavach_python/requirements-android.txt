@@ -1,0 +1,14 @@
+# Minimal offline inference dependencies for Digital Kavach mobile runtime.
+# STATUS: UNVERIFIED ON ANDROID — desktop Python 3.11+ tested in rules-only mode.
+#
+# Pure-Python rules/URL/domain/UPI scanning works on Python 3.11+ stdlib alone
+# using the documented lazy-import packaging adjustments in this package.
+#
+# Recommended pure-Python package for full public-suffix (eTLD+1) accuracy:
+tldextract>=5.1,<6.0
+
+# Optional (NOT required for rules-only mode; UNVERIFIED on Android):
+# - SQLAlchemy>=2.0       # only needed for ORM Repository writes/prediction logs
+# - numpy>=1.24           # only needed if verified .joblib ML models are provisioned
+# - joblib>=1.3           # only needed if verified .joblib ML models are provisioned
+# - scikit-learn>=1.3     # only needed for sklearn .joblib model deserialization

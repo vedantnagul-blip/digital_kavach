@@ -1,0 +1,12 @@
+# Desktop inference, testing, and verification dependencies.
+tldextract>=5.1,<6.0
+SQLAlchemy>=2.0
+numpy>=1.24
+joblib>=1.3
+scikit-learn>=1.3
+pytest>=7.4
+
+# Training / ingestion / UI dependencies live ONLY in the upstream repo
+# (vedantnagul-blip/digital-kavach/requirements.txt):
+# pandas, requests, beautifulsoup4, dnspython, python-whois, pydantic,
+# matplotlib, seaborn, imbalanced-learn, lightgbm, streamlit

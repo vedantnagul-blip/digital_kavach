@@ -1,0 +1,196 @@
+{
+  "package_name": "digital_kavach_python",
+  "package_version": "0.1.0-alpha",
+  "schema_version": "1.0.0",
+  "source_identity": {
+    "repository": "https://github.com/vedantnagul-blip/digital-kavach.git",
+    "commit": "82f3d4673957d614ed19fcfc1a589beb5dfccc6a",
+    "note": "digital-kavach-main (4).zip was not present in workspace; extracted from GitHub main commit above."
+  },
+  "included_modules": [
+    "config/",
+    "detection/",
+    "database/",
+    "datasets/preprocessing.py",
+    "features/",
+    "models/prediction.py",
+    "models/saved/*.metadata.json",
+    "knowledge_base/*.json",
+    "mobile_bridge/",
+    "tests/test_mobile_bridge.py"
+  ],
+  "excluded_modules": [
+    "app.py (Streamlit UI)",
+    "main.py (desktop CLI)",
+    "datasets/downloaders.py",
+    "datasets/registry.py",
+    "datasets/deduplication.py",
+    "datasets/validators.py",
+    "datasets/threat_intel_ingestion.py",
+    "datasets/threat_intel_quality.py",
+    "models/training/",
+    "models/evaluation/",
+    "models/release_manager.py",
+    "threat_intelligence/",
+    "scripts/",
+    "data/raw/",
+    "data/external/",
+    "data/synthetic/",
+    "data/validation/",
+    "data/reports/",
+    "reports/",
+    "docs/",
+    "tests/ (upstream suite)"
+  ],
+  "packaging_adjustments": [
+    "detection/__init__.py: inlined utcnow() to drop requests dependency via datasets.downloaders",
+    "features/text_features.py: moved sklearn imports inside training-only build_*_pipeline() helpers",
+    "models/prediction.py: lazy-imported joblib and numpy inside load_model/predict functions",
+    "datasets/preprocessing.py: made tldextract optional with documented multi-part suffix fallback",
+    "database/repository.py: made SQLAlchemy ORM imports optional; ThreatIndex uses stdlib sqlite3"
+  ],
+  "dependencies": {
+    "recommended_android_runtime": [
+      "tldextract>=5.1,<6.0"
+    ],
+    "optional_ml_only": [
+      "numpy>=1.24",
+      "joblib>=1.3",
+      "scikit-learn>=1.3"
+    ],
+    "optional_orm_only": [
+      "SQLAlchemy>=2.0"
+    ],
+    "rules_only_stdlib_tested": true
+  },
+  "model_availability": {
+    "directory": "/home/user/digital_kavach/digital_kavach_python/models/saved",
+    "ml_inference_enabled": false,
+    "rules_only_mode": true,
+    "models": {
+      "message_model": {
+        "binary_present": false,
+        "binary_sha256": null,
+        "metadata_present": true,
+        "calibration_present": false,
+        "version": "msg-2026-12-14-s42",
+        "warning": "Majority of Indian-language examples are synthetic. This model must NOT be used to claim real-world accuracy."
+      },
+      "url_model": {
+        "binary_present": false,
+        "binary_sha256": null,
+        "metadata_present": true,
+        "calibration_present": false,
+        "version": "url-2026-12-14-rf42",
+        "warning": null
+      },
+      "brand_model": {
+        "binary_present": false,
+        "binary_sha256": null,
+        "metadata_present": true,
+        "calibration_present": false,
+        "version": "brand-2026-12-14-s42",
+        "warning": "Trained entirely on SYNTHETIC .example lookalikes. Auxiliary weak signal only; never a confirmed-malicious verdict."
+      }
+    }
+  },
+  "database_status": {
+    "bundled_database_present": true,
+    "bundled_database_populated": false,
+    "note": "No pre-populated SQLite threat-intelligence database is bundled. Initialization creates empty tables or reads an operator-provisioned DB."
+  },
+  "knowledge_base_status": {
+    "ok": true,
+    "directory": "/home/user/digital_kavach/digital_kavach_python/knowledge_base",
+    "files": {
+      "brand_domains.json": {
+        "present": true,
+        "valid_json": true,
+        "size_bytes": 14489,
+        "sha256": "2f103f7ec05b7d53c1380684be1cca989cb152bc346d7953012a75d37a022309"
+      },
+      "verified_domains.json": {
+        "present": true,
+        "valid_json": true,
+        "size_bytes": 7410,
+        "sha256": "032db5cf7a998d4905bf1e2fbc94aa045917d736553cea9238cb4ba6bfa84bdf"
+      },
+      "indian_scam_patterns.json": {
+        "present": true,
+        "valid_json": true,
+        "size_bytes": 464702,
+        "sha256": "8f24939bd6c0283151ea94d72e0cdb899e853736d1926e99f901c86fb664469c"
+      },
+      "scam_taxonomy.json": {
+        "present": true,
+        "valid_json": true,
+        "size_bytes": 3260,
+        "sha256": "3d6b7fd558f0c72b2afe22004b7d2b410939519bd2a42963a3c4cba7643658f9"
+      },
+      "imported_rules_v5_original.json": {
+        "present": true,
+        "valid_json": true,
+        "size_bytes": 411923,
+        "sha256": "de2ae1d827a04a8a9de37a24c069f4745b1865dfc6b5109bec14fed5711bec36"
+      }
+    }
+  },
+  "desktop_test_results": {
+    "command": "python3 -m unittest discover -s digital_kavach_python/tests -v",
+    "python_version": "3.11.2",
+    "passed": 9,
+    "failed": 0,
+    "skipped": 0,
+    "sample_message_verdict": "SCAM",
+    "sample_message_score": 90.0
+  },
+  "android_runtime_verification": {
+    "status": "UNVERIFIED",
+    "chaquopy_tested": false,
+    "device_tested": false,
+    "reason": "No Android SDK, Gradle, Flutter CLI, or physical Android device in this environment."
+  },
+  "file_sha256": {
+    "DEPENDENCY_COMPATIBILITY.md": "d4d913b71eca122ac037576a2793a2d37db9aecb1b1f5f2b3f317c991d823e3d",
+    "README.md": "081463ddd95317559a2aace972f12ee05775e2be45a5bbd74065ff85cffdb0b9",
+    "config/__init__.py": "125be4cbb839efefa73db3116cc2aa43d34b4914906f9e4877e8dab4572eb04d",
+    "config/logging_config.py": "87c6c0e136c2e89edbf6793c5dbc9891bd7db9e51222b31dd92bdc489c1bae5f",
+    "config/settings.py": "14a632bf54a36133dd53f131849a9f01053611205b3f7a4468f53a6dc9220bad",
+    "data/processed/digital_kavach.db": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "database/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "database/connection.py": "545625de7f462597bfbd55f67ace799b6f8f9d9e346823d3ca72acef2e2e5255",
+    "database/models.py": "502a59ce46aaf178e831c7c80c1c90b0edb6ba4ed5630c64f983763caaff629e",
+    "database/repository.py": "8cb616aa72eef53c6adb26fcc8b7470c277d3cd8df731d2034050c4648624d82",
+    "datasets/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "datasets/preprocessing.py": "6108cef6bb0491c734c469f925ab6d119a14900302b307ab32821f4c30e0cdfc",
+    "detection/__init__.py": "66a3409a57c8ee5fb7b4a85e804ac38ab4d7f274527c3cee8b6a40e32d1e72ce",
+    "detection/brand_impersonation.py": "6f28f097fc6ca7fc8312a1d7d42958b05776eadb44a3a7f9b96423fe5c29506a",
+    "detection/domain_detector.py": "d80fab8f4649430f36b82367bb9dfe2c643be1b24f81071908662741f43fdc51",
+    "detection/imported_rule_engine.py": "45df05d88ebffee7d098efdb24992ee28e38c7fec2e9f24cccf2ca144183ddac",
+    "detection/message_detector.py": "160de2d508b00fb923f2db4b9ab78853fdae34b11bba5af48baef4289c84d33d",
+    "detection/risk_engine.py": "f74e41ae8ec31a239a3ee73f8f56112f2caa1002b5b86daff1e16e1ec3ea0fe7",
+    "detection/scam_patterns.py": "32b0c80caac07be67b07ae3645cb2a402db37eae9156e6c5a2c26ad2847ebf63",
+    "detection/url_detector.py": "d67f447f6f4c5e4d1df729c45a429311b2a31fd128dc922dfb0f516ac09287e0",
+    "features/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "features/domain_features.py": "30feb81206c6f8e5d8627f9e93922f0e728797eb840219d6660e4595f0e29ae1",
+    "features/text_features.py": "46d23dd290f1a6e6ea2d9e8c25488cf2419f03f2ace91ce7db1de2b5252494e2",
+    "features/url_features.py": "d732a6801320963fb830251903f74bd79cd7c2e677c7b8a26414a3642b7650c4",
+    "knowledge_base/brand_domains.json": "2f103f7ec05b7d53c1380684be1cca989cb152bc346d7953012a75d37a022309",
+    "knowledge_base/imported_rules_v5_original.json": "de2ae1d827a04a8a9de37a24c069f4745b1865dfc6b5109bec14fed5711bec36",
+    "knowledge_base/indian_scam_patterns.json": "8f24939bd6c0283151ea94d72e0cdb899e853736d1926e99f901c86fb664469c",
+    "knowledge_base/scam_taxonomy.json": "3d6b7fd558f0c72b2afe22004b7d2b410939519bd2a42963a3c4cba7643658f9",
+    "knowledge_base/verified_domains.json": "032db5cf7a998d4905bf1e2fbc94aa045917d736553cea9238cb4ba6bfa84bdf",
+    "mobile_bridge/__init__.py": "b130d61040a34716a5d525dcbca847e953e2984015849fb93b6e98e9849fd202",
+    "mobile_bridge/adapter.py": "9444dcbb762b1d5c4412639bb21decf05f75167078f8ae30bf25c597243feda4",
+    "mobile_bridge/health.py": "78c133b12a027df2cfec46b66850937cf8043be5e4058c5388396cb6eeedb315",
+    "mobile_bridge/schemas.py": "85d27da6c76b16c2611782cd17dedada504b925662a3d2625469ab2850f86b18",
+    "models/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "models/prediction.py": "8a81cc313a1836d62d7f1d76534ff706bf032834e19cc66c916deb3a62f602e4",
+    "models/saved/brand_model.metadata.json": "b32ecd5518408a4b2c8c24eb51296ccdcdf3114d3dc0dfcf26a9a06fd8dcfaba",
+    "models/saved/message_model.metadata.json": "356753f16aa62e02236fa2a1f4c5056026d22c2e082c5654718f28f3bf94ef72",
+    "models/saved/url_model.metadata.json": "48bca194866ce8d263cb8043195543f5bf256a86940e9e6bda1513af5f3423c5",
+    "requirements-android.txt": "947bdf545defa3861467648b27e1d73e31058e0f7b89fc52467505cccc5f4f0c",
+    "requirements-development.txt": "423eea7481c2d77914cc3df5d13b51a35974ebce0c64a4b19944bcae2f8ae16a",
+    "tests/test_mobile_bridge.py": "2323018ee41733d325309cdefe8025f31e073ee6a54a29bf835c784cac26582d"
+  }
+}
