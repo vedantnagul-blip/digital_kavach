@@ -1,16 +1,12 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
-import 'package:digital_kavach/data/ai/ai_keys_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_generative_ai/google_generative_ai.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:hive/hive.dart';
 
 import '../../core/errors/kavach_exception.dart';
 import '../../core/utils/app_logger.dart';
-import '../../data/ai/ai_router.dart';
 import '../../data/local/hive_boxes.dart';
 import '../../data/local/user_prefs.dart';
 import '../../data/rules/rule_engine.dart';
@@ -18,29 +14,28 @@ import '../../data/rules/score_aggregator.dart';
 import '../sentinel/feed/feed_controller.dart';
 import 'dev_harness_screen.dart';
 import 'models/qr_payload.dart';
-import 'models/scan_request.dart';
+import 'models/verdict.dart';
 
 final Provider<ScannerService> scannerServiceProvider =
 Provider<ScannerService>((Ref ref) {
   return ScannerService(
-    ref.watch(aiRouterProvider),
     ref.watch(userPrefsProvider),
     ref,
   );
 });
 
 class ScannerService {
-  ScannerService(this._aiRouter, this._prefs, this._ref);
+  ScannerService(this._prefs, this._ref);
 
-  final AiRouter _aiRouter;
   final UserPrefs _prefs;
   final Ref _ref;
 
-  /// Perform OCR on image file using ML Kit (Devanagari + English support).
-  /// Falls back to Latin recognizer if Devanagari fails, and returns empty string
-  /// rather than crashing so AI Vision can still inspect the image bytes directly.
+  /// Extract text using Google ML Kit.
+  ///
+  /// Tries Devanagari first, then Latin if no text was found.
   Future<String> extractTextFromImage(String imagePath) async {
     final File file = File(imagePath);
+
     if (!await file.exists()) {
       AppLogger.e('OCR: File does not exist at $imagePath');
       return '';
@@ -49,12 +44,17 @@ class ScannerService {
     final InputImage inputImage = InputImage.fromFilePath(imagePath);
     String extracted = '';
 
-    // Attempt 1: Devanagari recognizer (supports Hindi, Marathi, etc. + numbers/English)
     TextRecognizer? recognizer;
+
+    // Attempt 1: Devanagari.
     try {
-      recognizer = TextRecognizer(script: TextRecognitionScript.devanagiri);
+      recognizer = TextRecognizer(
+        script: TextRecognitionScript.devanagiri,
+      );
+
       final RecognizedText recognized =
       await recognizer.processImage(inputImage);
+
       extracted = recognized.text.trim();
     } catch (e) {
       AppLogger.w('Devanagari OCR attempt failed: $e');
@@ -62,12 +62,16 @@ class ScannerService {
       await recognizer?.close();
     }
 
-    // Attempt 2: If Devanagari threw or found nothing, fall back to standard Latin
+    // Attempt 2: Latin.
     if (extracted.isEmpty) {
       try {
-        recognizer = TextRecognizer(script: TextRecognitionScript.latin);
+        recognizer = TextRecognizer(
+          script: TextRecognitionScript.latin,
+        );
+
         final RecognizedText recognized =
         await recognizer.processImage(inputImage);
+
         extracted = recognized.text.trim();
       } catch (e) {
         AppLogger.w('Latin OCR fallback failed: $e');
@@ -76,87 +80,52 @@ class ScannerService {
       }
     }
 
-    // Attempt 3: If on-device ML Kit OCR found nothing, use Gemini Vision transcription fallback
-    if (extracted.isEmpty) {
-      try {
-        final config = await _ref.read(aiKeysStoreProvider).getConfig();
-        if (config.geminiKey != null && config.geminiKey!.isNotEmpty) {
-          final Uint8List bytes = await file.readAsBytes();
-          String mime = 'image/jpeg';
-          final lower = imagePath.toLowerCase();
-          if (lower.endsWith('.png')) {
-            mime = 'image/png';
-          } else if (lower.endsWith('.webp')) {
-            mime = 'image/webp';
-          }
-
-          final model = GenerativeModel(
-            model: config.geminiModel ?? 'gemini-3.6-flash',
-            apiKey: config.geminiKey!,
-          );
-          final res = await model.generateContent([
-            Content.multi([
-              TextPart(
-                'Transcribe all text from this image verbatim. '
-                    'If written in Marathi, Hindi, or any Indian script, output the exact Devanagari text. '
-                    'Return ONLY the raw extracted text, with no explanations.',
-              ),
-              DataPart(mime, bytes),
-            ]),
-          ]).timeout(const Duration(seconds: 15));
-
-          if (res.text != null && res.text!.trim().isNotEmpty) {
-            extracted = res.text!.trim();
-            AppLogger.i('Gemini Vision successfully transcribed ${extracted.length} chars from image');
-          }
-        }
-      } catch (e) {
-        AppLogger.w('Gemini vision OCR transcription fallback failed: $e');
-      }
-    }
-
     return extracted;
   }
 
-  /// Run scan on raw text or OCR output through RuleEngine + AiRouter.
-  Future<HybridScanResult> scanText(
+  /// Scan text using the existing local rule engine.
+  Future<Verdict> scanText(
       String text, {
         ScanSource source = ScanSource.paste,
         String? senderTitle,
         Map<String, String>? upiParams,
-        List<int>? imageBytes,
-        String? imageMime,
-        bool forceAi = false,
       }) async {
     final RuleEngine engine = await _ref.read(ruleEngineProvider.future);
     final String lang = _prefs.langCode ?? 'en';
 
-    final ScanRequest req = ScanRequest(
-      text: text,
-      source: source,
-      senderTitle: senderTitle,
-      upiParams: upiParams,
-      imageBytes: imageBytes,
-      imageMime: imageMime,
+    final Tier1Result tier1 = engine.run(
+      ScanInput(
+        text: text,
+        source: source,
+        senderTitle: senderTitle,
+        upiParams: upiParams,
+        langCode: lang,
+      ),
+    );
+
+    final Verdict verdict = VerdictBuild.fromTier1(
+      hits: tier1.hits,
+      score: tier1.score,
+      level: tier1.level,
       langCode: lang,
     );
 
-    final HybridScanResult res =
-    await _aiRouter.hybridAnalyze(req, engine, forceAi: forceAi);
-
-    // Save scan to Activity Feed
+    // Save the scan to the Activity Feed.
     try {
       if (Hive.isBoxOpen(HiveBoxes.feed)) {
         final Box<dynamic> feedBox = Hive.box<dynamic>(HiveBoxes.feed);
-        final String entryId = DateTime.now().millisecondsSinceEpoch.toString();
+
+        final String entryId =
+        DateTime.now().millisecondsSinceEpoch.toString();
+
         final FeedEntry entry = FeedEntry(
           id: entryId,
           ts: DateTime.now(),
           source: source.name,
-          level: res.finalVerdict.verdict.wire,
-          score: res.finalVerdict.riskScore,
-          pattern: res.finalVerdict.patternMatched,
-          provider: res.finalVerdict.provider.provider.name,
+          level: verdict.verdict.wire,
+          score: verdict.riskScore,
+          pattern: verdict.patternMatched,
+          provider: verdict.provider.provider.name,
           titleMeta: senderTitle ??
               (source == ScanSource.qr
                   ? 'QR Scan'
@@ -164,59 +133,64 @@ class ScannerService {
                   ? 'Image Scan'
                   : 'Text Scan')),
         );
-        await feedBox.put(entryId, jsonEncode(entry.toJson()));
+
+        await feedBox.put(
+          entryId,
+          jsonEncode(entry.toJson()),
+        );
       }
     } catch (e) {
       AppLogger.w('ScannerService: feed record failed: $e');
     }
 
-    return res;
+    return verdict;
   }
 
-  /// Scan image: perform OCR then run hybrid scan with image bytes for vision.
-  Future<({String extractedText, HybridScanResult result})> scanImage(
-      String imagePath, {
-        bool forceAi = false,
-      }) async {
+  /// Extract image text with ML Kit, then scan it using local rules.
+  Future<({String extractedText, Verdict result})> scanImage(
+      String imagePath,
+      ) async {
     final String text = await extractTextFromImage(imagePath);
-    final File file = File(imagePath);
-    final Uint8List bytes = await file.readAsBytes();
 
-    String mime = 'image/jpeg';
-    final String lower = imagePath.toLowerCase();
-    if (lower.endsWith('.png')) {
-      mime = 'image/png';
-    } else if (lower.endsWith('.webp')) {
-      mime = 'image/webp';
+    if (text.trim().isEmpty) {
+      throw const ValidationException(
+        'No text could be extracted from the image. '
+            'Please use a clearer image or enter the text manually.',
+      );
     }
 
-    final HybridScanResult res = await scanText(
-      text.isEmpty ? 'Image scan - no OCR text detected' : text,
+    final Verdict result = await scanText(
+      text,
       source: ScanSource.shareImage,
-      imageBytes: bytes,
-      imageMime: mime,
-      forceAi: forceAi || text.isEmpty,
     );
 
-    return (extractedText: text, result: res);
+    return (
+    extractedText: text,
+    result: result,
+    );
   }
 
-  /// Scan raw QR barcode payload.
-  Future<({UpiQrPayload payload, HybridScanResult result})> scanQrCode(
+  /// Scan QR code content using local rules.
+  Future<({UpiQrPayload payload, Verdict result})> scanQrCode(
       String rawQr,
       ) async {
     final UpiQrPayload payload = UpiQrPayload.parse(rawQr);
 
     final String textToScan = payload.isUpi
-        ? 'UPI QR Payee: ${payload.payeeName ?? ''} VPA: ${payload.payeeVpa ?? ''} Note: ${payload.transactionNote ?? ''}'
+        ? 'UPI QR Payee: ${payload.payeeName ?? ''} '
+        'VPA: ${payload.payeeVpa ?? ''} '
+        'Note: ${payload.transactionNote ?? ''}'
         : rawQr;
 
-    final HybridScanResult res = await scanText(
+    final Verdict result = await scanText(
       textToScan,
       source: ScanSource.qr,
       upiParams: payload.toRuleParams(),
     );
 
-    return (payload: payload, result: res);
+    return (
+    payload: payload,
+    result: result,
+    );
   }
 }

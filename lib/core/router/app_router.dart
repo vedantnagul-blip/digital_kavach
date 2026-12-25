@@ -1,20 +1,19 @@
 import 'dart:convert';
 
+import 'package:digital_kavach/core/theme/theme_provider.dart';
 import 'package:digital_kavach/features/dev/feature_test_console.dart';
 import 'package:digital_kavach/features/family/pairing/pair_qr_screen.dart';
-import 'package:digital_kavach/features/family/pairing/pair_success_screen.dart';
 import 'package:digital_kavach/features/family/pairing/scan_pair_screen.dart';
 import 'package:digital_kavach/features/sentinel/feed/feed_screen.dart';
 import 'package:digital_kavach/features/sentinel/feed/widgets/feed_detail_screen.dart';
 import 'package:digital_kavach/features/sentinel/health/health_center_screen.dart';
 import 'package:digital_kavach/features/sentinel/sentinel_setup_wizard.dart';
-import 'package:digital_kavach/features/settings/dev/ai_panel_screen.dart';
 import 'package:digital_kavach/features/settings/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive/hive.dart';
-import '../../data/ai/ai_router.dart';
+
 import '../../data/local/hive_boxes.dart';
 import '../../data/local/user_prefs.dart';
 import '../../features/family/family_screen.dart';
@@ -24,16 +23,17 @@ import '../../features/onboarding/onboarding_host.dart';
 import '../../features/recovery/recovery_screen.dart';
 import '../../features/scanner/dev_harness_screen.dart';
 import '../../features/scanner/models/qr_payload.dart';
+import '../../features/scanner/models/verdict.dart';
 import '../../features/scanner/scan_result_screen.dart';
 import '../../features/scanner/scanner_screen.dart';
 import '../../features/sentinel/feed/feed_controller.dart';
 import '../l10n/l10n.dart';
-import '../theme/theme_provider.dart';
 import '../widgets/kavach_scaffold.dart';
 import '../widgets/loading_view.dart';
 
 class Routes {
   const Routes._();
+
   static const String splash = '/';
   static const String onboarding = '/onboarding';
   static const String home = '/home';
@@ -49,29 +49,36 @@ class Routes {
   static const String familyScanPair = '/family/scan-pair';
   static const String settings = '/settings';
   static const String settingsHealth = '/settings/health';
+
+  // Temporarily retained in case another file still references it.
+  // No AI route is registered.
   static const String devAi = '/dev/ai';
+
   static const String devRules = '/dev/rules';
   static const String devTests = '/dev/tests';
 }
 
-/// Notifies the router when session-critical state changes:
-/// - onboarding completion flag
-/// - onboarding-step transitions (during flow)
+/// Notifies the router when onboarding state changes.
 class _RouterRefreshNotifier extends ChangeNotifier {
   _RouterRefreshNotifier(this._ref) {
-    _ref.listen<bool>(onboardedProvider, (_, __) => notifyListeners());
+    _ref.listen<bool>(
+      onboardedProvider,
+          (_, __) => notifyListeners(),
+    );
+
     _ref.listen<OnboardingState>(
       onboardingControllerProvider,
           (_, __) => notifyListeners(),
     );
   }
+
   final Ref _ref;
 }
 
 final Provider<GoRouter> appRouterProvider =
 Provider<GoRouter>((Ref<GoRouter> ref) {
-  // Hydrate onboardedProvider from persisted UserPrefs on first read.
   final UserPrefs prefs = ref.read(userPrefsProvider);
+
   Future<void>.microtask(() {
     ref.read(onboardedProvider.notifier).state = prefs.isOnboarded;
   });
@@ -90,13 +97,22 @@ Provider<GoRouter>((Ref<GoRouter> ref) {
       final bool onSplash = loc == Routes.splash;
       final bool onOnboarding = loc.startsWith(Routes.onboarding);
 
-      if (onSplash) return onboarded ? Routes.home : Routes.onboarding;
-      if (!onboarded && !onOnboarding) return Routes.onboarding;
-      if (onboarded && onOnboarding) return Routes.home;
+      if (onSplash) {
+        return onboarded ? Routes.home : Routes.onboarding;
+      }
+
+      if (!onboarded && !onOnboarding) {
+        return Routes.onboarding;
+      }
+
+      if (onboarded && onOnboarding) {
+        return Routes.home;
+      }
+
       return null;
     },
     routes: <RouteBase>[
-      // Core Routes
+      // Core routes.
       GoRoute(
         path: Routes.splash,
         builder: (_, __) => const _SplashScreen(),
@@ -110,47 +126,55 @@ Provider<GoRouter>((Ref<GoRouter> ref) {
         builder: (_, __) => const HomeShell(),
       ),
 
-      // Manual Scanner & Verdict Screens
+      // Manual scanner.
       GoRoute(
         path: Routes.scan,
         builder: (BuildContext context, GoRouterState state) {
           final Map<String, dynamic>? extra =
           state.extra as Map<String, dynamic>?;
+
           return ScannerScreen(
             initialText: extra?['sharedText'] as String?,
             initialImagePath: extra?['sharedImagePath'] as String?,
           );
         },
       ),
+
+      // Text and image scan result.
       GoRoute(
         path: Routes.scanResult,
         builder: (BuildContext context, GoRouterState state) {
           final Map<String, dynamic> extra =
           state.extra as Map<String, dynamic>;
+
           return ScanResultScreen(
-            scanResult: extra['result'] as HybridScanResult,
+            scanResult: extra['result'] as Verdict,
             inputText: extra['inputText'] as String?,
             imagePath: extra['imagePath'] as String?,
             qrPayload: extra['qrPayload'] as UpiQrPayload?,
           );
         },
       ),
+
+      // QR scan result.
       GoRoute(
         path: Routes.qrResult,
         builder: (BuildContext context, GoRouterState state) {
           final Map<String, dynamic>? extra =
           state.extra as Map<String, dynamic>?;
+
           if (extra != null && extra.containsKey('result')) {
             return ScanResultScreen(
-              scanResult: extra['result'] as HybridScanResult,
+              scanResult: extra['result'] as Verdict,
               qrPayload: extra['qrPayload'] as UpiQrPayload?,
             );
           }
+
           return const ScannerScreen();
         },
       ),
 
-      // Activity Feed (Real-time Sentinel & Scan logs)
+      // Activity feed.
       GoRoute(
         path: Routes.feed,
         builder: (_, __) => const FeedScreen(),
@@ -159,39 +183,50 @@ Provider<GoRouter>((Ref<GoRouter> ref) {
         path: Routes.feedDetail,
         builder: (BuildContext context, GoRouterState state) {
           final FeedEntry? entry = state.extra as FeedEntry?;
+
           if (entry != null) {
             return FeedDetailScreen(entry: entry);
           }
+
           return const FeedScreen();
         },
       ),
 
-      // Notification Deep-link (kavach://verdict?entryId=...)
+      // Notification deep link: kavach://verdict?entryId=...
       GoRoute(
-        path: '/verdict',
+        path: Routes.verdict,
         builder: (BuildContext context, GoRouterState state) {
           final String? entryId = state.uri.queryParameters['entryId'];
+
           if (entryId != null && Hive.isBoxOpen(HiveBoxes.feed)) {
-            final dynamic raw = Hive.box<dynamic>(HiveBoxes.feed).get(entryId);
+            final dynamic raw =
+            Hive.box<dynamic>(HiveBoxes.feed).get(entryId);
+
             if (raw != null) {
               try {
                 final Map<String, dynamic> json =
                 jsonDecode(raw as String) as Map<String, dynamic>;
-                return FeedDetailScreen(entry: FeedEntry.fromJson(json));
-              } catch (_) {}
+
+                return FeedDetailScreen(
+                  entry: FeedEntry.fromJson(json),
+                );
+              } catch (_) {
+                // Fall back to the feed screen below.
+              }
             }
           }
+
           return const FeedScreen();
         },
       ),
 
-      // Golden Hour Recovery Copilot (Phase 08)
+      // Recovery.
       GoRoute(
         path: Routes.recovery,
         builder: (_, __) => const RecoveryScreen(),
       ),
 
-      // Family Shield (Phase 09)
+      // Family Shield.
       GoRoute(
         path: Routes.family,
         builder: (_, __) => const FamilyScreen(),
@@ -201,6 +236,7 @@ Provider<GoRouter>((Ref<GoRouter> ref) {
         builder: (BuildContext context, GoRouterState state) {
           final Map<String, dynamic>? extra =
           state.extra as Map<String, dynamic>?;
+
           return PairQrScreen(
             pairCode: extra?['pairCode'] as String? ?? 'KAVACH',
             familyId: extra?['familyId'] as String? ?? 'family',
@@ -220,7 +256,7 @@ Provider<GoRouter>((Ref<GoRouter> ref) {
         },
       ),
 
-      // Settings & Sentinel Health Center (Phase 07)
+      // Settings and Sentinel.
       GoRoute(
         path: Routes.settings,
         builder: (_, __) => const SettingsScreen(),
@@ -234,17 +270,13 @@ Provider<GoRouter>((Ref<GoRouter> ref) {
         builder: (_, __) => const SentinelSetupWizard(),
       ),
 
-      // Developer Tools & Testing Panels (Phase 03 & 04)
-      GoRoute(
-        path: Routes.devAi,
-        builder: (_, __) => const AiPanelScreen(),
-      ),
+      // Developer tools.
       GoRoute(
         path: Routes.devRules,
         builder: (_, __) => const DevRulesHarnessScreen(),
       ),
       GoRoute(
-        path: '/dev/tests',
+        path: Routes.devTests,
         builder: (_, __) => const FeatureTestConsole(),
       ),
     ],
@@ -253,9 +285,11 @@ Provider<GoRouter>((Ref<GoRouter> ref) {
 
 class _SplashScreen extends ConsumerWidget {
   const _SplashScreen();
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final L10n l10n = ref.watch(l10nProvider);
+
     return KavachScaffold(
       body: Center(
         child: Column(

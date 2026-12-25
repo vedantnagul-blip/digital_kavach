@@ -8,9 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:workmanager/workmanager.dart';
 
-import 'background/ai_scan_worker.dart';
 import 'core/errors/kavach_exception.dart';
 import 'core/l10n/l10n.dart';
 import 'core/router/app_router.dart';
@@ -20,7 +18,6 @@ import 'core/theme/theme_provider.dart';
 import 'core/utils/app_logger.dart';
 import 'data/firebase/user_repo.dart';
 import 'data/local/hive_boxes.dart';
-import 'features/onboarding/screens/consent_screen.dart';
 import 'features/scanner/share_intake.dart';
 
 void main() {
@@ -48,6 +45,7 @@ void main() {
           stack,
           fatal: true,
         );
+
         return true;
       };
 
@@ -56,18 +54,6 @@ void main() {
         await HiveBoxes.openAll();
       } on StorageException catch (e) {
         AppLogger.w('Hive init failed: $e');
-      }
-
-      // 4. Initialize WorkManager.
-      try {
-        await Workmanager().initialize(
-          aiScanWorkerDispatcher,
-          isInDebugMode: kDebugMode,
-        );
-
-        AppLogger.i('WorkManager initialized');
-      } catch (e) {
-        AppLogger.w('WorkManager init warning: $e');
       }
 
       AppLogger.i('Digital Kavach bootstrap complete');

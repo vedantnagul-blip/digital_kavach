@@ -250,4 +250,4 @@ class VerdictBuild {
     final String key = level == VerdictLevel.red ? 'red' : (level == VerdictLevel.amber ? 'amber' : 'green');
     return table[key]?[langCode] ?? table[key]?['en'] ?? 'Analysis complete.';
   }
-}
+ }

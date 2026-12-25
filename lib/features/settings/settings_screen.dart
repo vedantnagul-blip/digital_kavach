@@ -12,7 +12,7 @@ import '../../data/local/hive_boxes.dart';
 import '../../data/local/user_prefs.dart';
 import 'sections/family_section.dart';
 import 'settings_strings.dart';
-import '../scanner/local_gemma_test_screen.dart';
+
 class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
@@ -27,12 +27,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _onVersionTap() {
     setState(() {
       _devTapCount++;
+
       if (_devTapCount >= 7) {
         if (!_devUnlocked) {
           _devUnlocked = true;
+
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('🎉 Developer Options Unlocked! Developer Hub is now visible below.'),
+              content: Text(
+                '🎉 Developer Options Unlocked! '
+                    'Developer Hub is now visible below.',
+              ),
               backgroundColor: AppColors.safe,
             ),
           );
@@ -40,7 +45,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       } else if (_devTapCount >= 3) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('You are ${7 - _devTapCount} steps away from Developer Options.'),
+            content: Text(
+              'You are ${7 - _devTapCount} steps away '
+                  'from Developer Options.',
+            ),
             duration: const Duration(milliseconds: 600),
           ),
         );
@@ -51,10 +59,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   void _showLanguagePicker(BuildContext context) {
     final currentLocale = ref.read(localeProvider);
     final s = ref.read(settingsStringsProvider);
+
     showModalBottomSheet<void>(
       context: context,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(20),
+        ),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -62,12 +73,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             padding: const EdgeInsets.symmetric(vertical: 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
-              children: [
+              children: <Widget>[
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Row(
-                    children: [
-                      const Icon(Icons.translate_rounded, color: AppColors.primary),
+                    children: <Widget>[
+                      const Icon(
+                        Icons.translate_rounded,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(width: 12),
                       Text(
                         '${s.selectLanguage} / भाषा चुनें',
@@ -85,11 +99,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     itemBuilder: (context, i) {
                       final loc = AppLocale.values[i];
                       final isSelected = loc == currentLocale;
+
                       return ListTile(
                         leading: CircleAvatar(
                           backgroundColor: isSelected
                               ? AppColors.primary
-                              : Theme.of(context).colorScheme.surfaceContainerHighest,
+                              : Theme.of(context)
+                              .colorScheme
+                              .surfaceContainerHighest,
                           child: Text(
                             loc.code.toUpperCase(),
                             style: TextStyle(
@@ -102,13 +119,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         title: Text(loc.nativeName),
                         subtitle: Text(loc.code),
                         trailing: isSelected
-                            ? const Icon(Icons.check_circle_rounded,
-                            color: AppColors.primary)
+                            ? const Icon(
+                          Icons.check_circle_rounded,
+                          color: AppColors.primary,
+                        )
                             : null,
                         onTap: () async {
                           ref.read(localeProvider.notifier).state = loc;
-                          await ref.read(userPrefsProvider).setLangCode(loc.code);
-                          if (ctx.mounted) Navigator.pop(ctx);
+
+                          await ref
+                              .read(userPrefsProvider)
+                              .setLangCode(loc.code);
+
+                          if (ctx.mounted) {
+                            Navigator.pop(ctx);
+                          }
                         },
                       );
                     },
@@ -131,12 +156,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final s = ref.watch(settingsStringsProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(s.appBarTitle)),
+      appBar: AppBar(
+        title: Text(s.appBarTitle),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(AppSpacing.l16),
-        children: [
-          // Appearance & Accessibility
-          Text(s.sectionAppearance, style: theme.textTheme.titleLarge),
+        children: <Widget>[
+          // Appearance and accessibility.
+          Text(
+            s.sectionAppearance,
+            style: theme.textTheme.titleLarge,
+          ),
           const SizedBox(height: AppSpacing.s8),
           ListTile(
             leading: const Icon(Icons.translate_rounded),
@@ -149,8 +179,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: Text(s.elderMode),
             subtitle: Text(s.elderModeSubtitle),
             value: elder.enabled,
-            onChanged: (v) =>
-                ref.read(elderModeProvider.notifier).setEnabled(v),
+            onChanged: (v) {
+              ref.read(elderModeProvider.notifier).setEnabled(v);
+            },
           ),
           SwitchListTile(
             title: Text(s.darkMode),
@@ -162,11 +193,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const Divider(),
 
-          // Family Shield Section
+          // Family Shield.
           const FamilySection(),
 
-          // Protection & Sentinel
-          Text(s.sectionProtection, style: theme.textTheme.titleLarge),
+          // Protection and Sentinel.
+          Text(
+            s.sectionProtection,
+            style: theme.textTheme.titleLarge,
+          ),
           const SizedBox(height: AppSpacing.s8),
           ListTile(
             leading: const Icon(Icons.health_and_safety_outlined),
@@ -191,11 +225,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const Divider(),
 
-          // Emergency & Recovery
-          Text(s.sectionEmergency, style: theme.textTheme.titleLarge),
+          // Emergency and recovery.
+          Text(
+            s.sectionEmergency,
+            style: theme.textTheme.titleLarge,
+          ),
           const SizedBox(height: AppSpacing.s8),
           ListTile(
-            leading: const Icon(Icons.emergency_rounded, color: AppColors.danger),
+            leading: const Icon(
+              Icons.emergency_rounded,
+              color: AppColors.danger,
+            ),
             title: Text(s.recoveryCopilot),
             subtitle: Text(s.recoveryCopilotSubtitle),
             trailing: const Icon(Icons.chevron_right),
@@ -203,50 +243,41 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ),
           const Divider(),
 
-          // Developer & Diagnostics Hub (Hidden by default; unlock with 7 taps on App Version)
-          if (_devUnlocked) ...[
-            Text('Developer & Diagnostic Hub', style: theme.textTheme.titleLarge),
-            const SizedBox(height: AppSpacing.s8),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-
-                  MaterialPageRoute(
-                    builder: (_) => const LocalGemmaTestScreen(),
-                  ),
-                );
-              },
-              child: const Text('Open Gemma Test'),
+          // Developer tools: unlocked with seven taps on the app version.
+          if (_devUnlocked) ...<Widget>[
+            Text(
+              'Developer & Diagnostic Hub',
+              style: theme.textTheme.titleLarge,
             ),
-
             const SizedBox(height: AppSpacing.s8),
             ListTile(
-              leading: const Icon(Icons.psychology_rounded, color: AppColors.primary),
-              title: const Text('🤖 Agentic AI & Threat Engine'),
-              subtitle: const Text('Test hybrid scam detection & offline threat memory'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push('/dev/ai'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.bolt_rounded, color: AppColors.warning),
-              title: const Text('⚡ Offline Rule Engine Harness'),
-              subtitle: const Text('Test 107 scam patterns offline with 5ms latency'),
+              leading: const Icon(
+                Icons.bolt_rounded,
+                color: AppColors.warning,
+              ),
+              title: const Text('Offline Rule Engine Harness'),
+              subtitle: const Text('Test local scam-detection rules'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/dev/rules'),
             ),
             ListTile(
-              leading: const Icon(Icons.science_outlined, color: Colors.purple),
-              title: const Text('🧪 9-Phase Feature Test Console'),
-              subtitle: const Text('Run built-in test suites for all 9 phases'),
+              leading: const Icon(
+                Icons.science_outlined,
+                color: Colors.purple,
+              ),
+              title: const Text('Feature Test Console'),
+              subtitle: const Text('Open the built-in feature tests'),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push('/dev/tests'),
             ),
             const Divider(),
           ],
 
-          // Privacy & Cache
-          Text(s.sectionPrivacy, style: theme.textTheme.titleLarge),
+          // Privacy and cache.
+          Text(
+            s.sectionPrivacy,
+            style: theme.textTheme.titleLarge,
+          ),
           const SizedBox(height: AppSpacing.s8),
           ListTile(
             leading: const Icon(Icons.cleaning_services_rounded),
@@ -256,6 +287,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               if (Hive.isBoxOpen(HiveBoxes.cache)) {
                 await Hive.box<dynamic>(HiveBoxes.cache).clear();
               }
+
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
@@ -269,9 +301,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(s.appVersion),
-            subtitle: Text(_devUnlocked ? '1.0.0 (Developer Mode Active ✓)' : s.appVersionSubtitle),
+            subtitle: Text(
+              _devUnlocked
+                  ? '1.0.0 (Developer Mode Active ✓)'
+                  : s.appVersionSubtitle,
+            ),
             trailing: _devUnlocked
-                ? const Icon(Icons.code_rounded, color: AppColors.safe, size: 20)
+                ? const Icon(
+              Icons.code_rounded,
+              color: AppColors.safe,
+              size: 20,
+            )
                 : null,
             onTap: _onVersionTap,
           ),

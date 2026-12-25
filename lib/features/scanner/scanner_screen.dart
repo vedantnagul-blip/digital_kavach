@@ -717,8 +717,6 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../core/widgets/kavach_button.dart';
 import '../../core/widgets/kavach_scaffold.dart';
-import '../../data/ai/gemma_plugin_service.dart';
-import 'models/qr_payload.dart';
 import 'scanner_service.dart';
 import 'scanner_strings.dart';
 
@@ -739,28 +737,30 @@ class ScannerScreen extends ConsumerStatefulWidget {
 class _ScannerScreenState extends ConsumerState<ScannerScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tabController;
+
   final TextEditingController _textController = TextEditingController();
   final ImagePicker _picker = ImagePicker();
 
   bool _loading = false;
-  String? _selectedImagePath;
+
+  // Prevent multiple QR detections while a scan or result screen is open.
+  bool _qrProcessing = false;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 3, vsync: this);
+
+    _tabController = TabController(
+      length: 3,
+      vsync: this,
+    );
 
     if (widget.initialText != null && widget.initialText!.isNotEmpty) {
       _textController.text = widget.initialText!;
     }
-    if (widget.initialImagePath != null) {
-      _selectedImagePath = widget.initialImagePath;
-    }
 
-    // Warm up Gemma in background
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      ref.read(gemmaPluginServiceProvider).initModel('/data/local/tmp/gemma-2b-it-cpu-int4.bin');
-    });
+    // initialImagePath is retained in the widget API for existing callers.
+    // Automatic scanning of shared images is not added by this change.
   }
 
   @override
@@ -770,129 +770,205 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
     super.dispose();
   }
 
+  void _showError(String message) {
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+      ),
+    );
+  }
+
   Future<void> _scanText() async {
     final String text = _textController.text.trim();
-    if (text.isEmpty) return;
 
-    setState(() => _loading = true);
+    if (text.isEmpty || _loading) return;
+
+    setState(() {
+      _loading = true;
+    });
+
     try {
-      final res = await ref.read(scannerServiceProvider).scanText(text);
+      final result = await ref.read(scannerServiceProvider).scanText(text);
 
       if (!mounted) return;
 
-      context.push(Routes.scanResult, extra: <String, dynamic>{
-        'result': res,
-        'inputText': text,
-      });
+      context.push(
+        Routes.scanResult,
+        extra: <String, dynamic>{
+          'result': result,
+          'inputText': text,
+        },
+      );
+    } catch (e) {
+      _showError(
+        'Could not scan the text. Please try again.',
+      );
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
     }
   }
 
   Future<void> _pickImage(ImageSource source) async {
+    if (_loading) return;
+
     try {
       final XFile? file = await _picker.pickImage(source: source);
-      if (file == null) return;
+
+      if (file == null || !mounted) return;
 
       setState(() {
-        _selectedImagePath = file.path;
         _loading = true;
       });
 
-      final res =
+      final result =
       await ref.read(scannerServiceProvider).scanImage(file.path);
+
       if (!mounted) return;
 
-      context.push(Routes.scanResult, extra: <String, dynamic>{
-        'result': res.result,
-        'inputText': res.extractedText,
-        'imagePath': _selectedImagePath,
-      });
+      context.push(
+        Routes.scanResult,
+        extra: <String, dynamic>{
+          'result': result.result,
+          'inputText': result.extractedText,
+          'imagePath': file.path,
+        },
+      );
+    } catch (e) {
+      _showError(
+        'Could not scan the image. Make sure it contains clear, '
+            'readable text and try again.',
+      );
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
     }
   }
 
   Future<void> _pasteFromClipboard() async {
-    final ClipboardData? data =
-    await Clipboard.getData(Clipboard.kTextPlain);
-    if (data?.text != null && data!.text!.isNotEmpty) {
-      _textController.text = data.text!;
+    try {
+      final ClipboardData? data =
+      await Clipboard.getData(Clipboard.kTextPlain);
+
+      if (!mounted) return;
+
+      if (data?.text != null && data!.text!.isNotEmpty) {
+        _textController.text = data.text!;
+      }
+    } catch (e) {
+      _showError('Could not read text from the clipboard.');
     }
   }
 
   Future<void> _onQrDetected(BarcodeCapture capture) async {
+    if (_qrProcessing || _loading) return;
+
     final List<Barcode> barcodes = capture.barcodes;
+
     if (barcodes.isEmpty) return;
 
     final String? raw = barcodes.first.rawValue;
+
     if (raw == null || raw.isEmpty) return;
 
-    setState(() => _loading = true);
+    _qrProcessing = true;
+
+    setState(() {
+      _loading = true;
+    });
+
     try {
-      final res = await ref.read(scannerServiceProvider).scanQrCode(raw);
+      final result = await ref.read(scannerServiceProvider).scanQrCode(raw);
+
       if (!mounted) return;
-      context.push(Routes.scanResult, extra: <String, dynamic>{
-        'result': res.result,
-        'qrPayload': res.payload,
-        'inputText': raw,
+
+      // Restore the scanner view before opening the result.
+      setState(() {
+        _loading = false;
       });
+
+      await context.push(
+        Routes.scanResult,
+        extra: <String, dynamic>{
+          'result': result.result,
+          'qrPayload': result.payload,
+          'inputText': raw,
+        },
+      );
+    } catch (e) {
+      _showError('Could not scan the QR code. Please try again.');
     } finally {
-      if (mounted) setState(() => _loading = false);
+      _qrProcessing = false;
+
+      if (mounted) {
+        setState(() {
+          _loading = false;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final ScannerStrings s = ref.watch(scannerStringsProvider);
-    final isGemmaReady = ref.watch(gemmaPluginServiceProvider).isReady;
 
     return KavachScaffold(
       title: Text(s.hubTitle),
-      actions: [
+      actions: <Widget>[
         Padding(
           padding: const EdgeInsets.only(right: 12),
           child: Chip(
-            avatar: Icon(
-              isGemmaReady ? Icons.bolt_rounded : Icons.offline_bolt_outlined,
+            avatar: const Icon(
+              Icons.shield_outlined,
               size: 16,
-              color: isGemmaReady ? AppColors.safe : Colors.grey,
             ),
-            label: Text(
-              isGemmaReady ? 'Gemma Active' : 'Rules Engine',
+            label: const Text(
+              'Rules Engine',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.bold,
-                color: isGemmaReady ? AppColors.safe : Colors.grey,
               ),
             ),
-            backgroundColor: isGemmaReady
-                ? AppColors.safeContainer.withOpacity(0.5)
-                : Colors.grey.withOpacity(0.12),
+            backgroundColor: Colors.grey.withOpacity(0.12),
             side: BorderSide.none,
-            padding: const EdgeInsets.all(0),
+            padding: EdgeInsets.zero,
           ),
         ),
       ],
       bottomNavigationBar: TabBar(
         controller: _tabController,
         tabs: <Widget>[
-          Tab(icon: const Icon(Icons.text_fields), text: s.tabPaste),
-          Tab(icon: const Icon(Icons.image), text: s.tabScreenshot),
-          Tab(icon: const Icon(Icons.qr_code_scanner), text: s.tabLiveQr),
+          Tab(
+            icon: const Icon(Icons.text_fields),
+            text: s.tabPaste,
+          ),
+          Tab(
+            icon: const Icon(Icons.image),
+            text: s.tabScreenshot,
+          ),
+          Tab(
+            icon: const Icon(Icons.qr_code_scanner),
+            text: s.tabLiveQr,
+          ),
         ],
       ),
       body: _loading
           ? Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
-          children: [
+          children: <Widget>[
             const CircularProgressIndicator(),
             const SizedBox(height: 16),
             Text(
-              isGemmaReady
-                  ? 'Analyzing with On-Device Gemma INT4...'
-                  : 'Analyzing against 570+ rules...',
+              'Checking content against local rules...',
               style: Theme.of(context).textTheme.bodyMedium,
             ),
           ],
@@ -901,42 +977,20 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
           : TabBarView(
         controller: _tabController,
         children: <Widget>[
-          _buildTextTab(s, isGemmaReady),
+          _buildTextTab(s),
           _buildImageTab(s),
-          _buildQrTab(s),
+          _buildQrTab(),
         ],
       ),
     );
   }
 
-  Widget _buildTextTab(ScannerStrings s, bool isGemmaReady) {
+  Widget _buildTextTab(ScannerStrings s) {
     return Padding(
       padding: const EdgeInsets.all(AppSpacing.l16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          if (isGemmaReady)
-            Container(
-              margin: const EdgeInsets.only(bottom: AppSpacing.s8),
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.safeContainer.withOpacity(0.4),
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.safe.withOpacity(0.3)),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.shield_rounded, size: 16, color: AppColors.safe),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Edge AI Guard: On-device Gemma 2B is active in real time',
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.safe),
-                    ),
-                  ),
-                ],
-              ),
-            ),
           Expanded(
             child: TextField(
               controller: _textController,
@@ -981,7 +1035,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Icon(Icons.document_scanner_rounded, size: 80, color: AppColors.primary),
+          const Icon(
+            Icons.document_scanner_rounded,
+            size: 80,
+            color: AppColors.primary,
+          ),
           const SizedBox(height: AppSpacing.xl20),
           Text(
             s.screenshotTitle,
@@ -1013,7 +1071,7 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
     );
   }
 
-  Widget _buildQrTab(ScannerStrings s) {
+  Widget _buildQrTab() {
     return Stack(
       children: <Widget>[
         MobileScanner(
@@ -1024,32 +1082,11 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
             width: 240,
             height: 240,
             decoration: BoxDecoration(
-              border: Border.all(color: AppColors.primary, width: 3),
+              border: Border.all(
+                color: AppColors.primary,
+                width: 3,
+              ),
               borderRadius: AppRadius.rL,
-            ),
-          ),
-        ),
-        Positioned(
-          top: 24,
-          left: 24,
-          right: 24,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: Colors.black87,
-              borderRadius: AppRadius.rM,
-              border: Border.all(color: Colors.cyanAccent.withOpacity(0.4)),
-            ),
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.security, color: Colors.cyanAccent, size: 18),
-                SizedBox(width: 8),
-                Text(
-                  'Ghost UPI Steganography Shield Active',
-                  style: TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold),
-                ),
-              ],
             ),
           ),
         ),
@@ -1064,9 +1101,13 @@ class _ScannerScreenState extends ConsumerState<ScannerScreen>
               borderRadius: AppRadius.rM,
             ),
             child: const Text(
-              'Align UPI QR code within frame\nDetects forged merchant handles in real-time',
+              'Align the QR code within the frame.\n'
+                  'Check payment details carefully before proceeding.',
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ),

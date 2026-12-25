@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive/hive.dart';
 
 import '../../core/utils/app_logger.dart';
-import '../../data/ai/ai_router.dart';
 import '../../data/firebase/auth_repo.dart';
 import '../../data/firebase/user_repo.dart';
 import '../../data/local/hive_boxes.dart';
@@ -14,12 +13,12 @@ import '../../data/rules/rule_engine.dart';
 import '../../data/rules/score_aggregator.dart';
 import '../../features/family/family_repo.dart';
 import '../../features/scanner/dev_harness_screen.dart';
-import '../../features/scanner/models/scan_request.dart';
+import '../../features/scanner/models/verdict.dart';
 
 import 'feed/feed_controller.dart';
 import 'sentinel_controller.dart';
 
-/// Represents a single Sentinel queue entry drained from Kotlin.
+/// Represents a single Sentinel queue entry received from Kotlin.
 @immutable
 class SentinelQueueEntry {
   const SentinelQueueEntry({
@@ -56,17 +55,20 @@ class SentinelQueueEntry {
   }
 }
 
-/// Drains Kotlin's Sentinel queue → runs AI upgrade → writes to feed.
+/// Drains Kotlin's Sentinel queue and processes entries using local rules.
 class QueueDrainer {
   QueueDrainer(this._ref);
+
   final Ref _ref;
 
   Future<int> drainAll() async {
     final SentinelController ctrl =
     _ref.read(sentinelControllerProvider.notifier);
+
     final String rawJson = await ctrl.getQueuedEntriesJson();
 
     late final List<dynamic> raw;
+
     try {
       raw = jsonDecode(rawJson) as List<dynamic>;
     } catch (e) {
@@ -77,86 +79,116 @@ class QueueDrainer {
     if (raw.isEmpty) return 0;
 
     int processed = 0;
+
     for (final dynamic item in raw) {
       try {
         final SentinelQueueEntry entry =
         SentinelQueueEntry.fromJson(item as Map<String, dynamic>);
 
-        // Run AI upgrade for red/amber entries
+        // Process the queued notification using local rules.
         await _processEntry(entry);
+
+        // Delete the entry after processing.
         await ctrl.deleteQueueEntry(entry.id);
         processed++;
       } catch (e, st) {
-        AppLogger.e('QueueDrainer entry failed', error: e, stackTrace: st);
-        // Continue with next entry
+        AppLogger.e(
+          'QueueDrainer entry failed',
+          error: e,
+          stackTrace: st,
+        );
+
+        // Continue processing the remaining entries.
       }
     }
+
     AppLogger.i('QueueDrainer: processed $processed entries');
+
     if (processed > 0) {
       try {
         _ref.read(feedControllerProvider.notifier).loadEntries();
-      } catch (_) {}
+      } catch (_) {
+        // Feed can be refreshed later.
+      }
     }
+
     return processed;
   }
 
   Future<void> _processEntry(SentinelQueueEntry entry) async {
     final RuleEngine engine = await _ref.read(ruleEngineProvider.future);
-    final AiRouter router = _ref.read(aiRouterProvider);
 
-    final ScanRequest req = ScanRequest(
-      text: entry.line,
-      source: ScanSource.notification,
-      senderTitle: entry.titleMeta,
+    final Tier1Result tier1 = engine.run(
+      ScanInput(
+        text: entry.line,
+        source: ScanSource.notification,
+        senderTitle: entry.titleMeta,
+        langCode: 'en',
+      ),
     );
 
-    final HybridScanResult result =
-    await router.hybridAnalyze(req, engine);
+    final Verdict verdict = VerdictBuild.fromTier1(
+      hits: tier1.hits,
+      score: tier1.score,
+      level: tier1.level,
+      langCode: 'en',
+    );
 
     AppLogger.i(
-      'QueueDrainer: entry=${entry.id} score=${result.finalVerdict.riskScore} '
-          'verdict=${result.finalVerdict.verdict.name}',
+      'QueueDrainer: entry=${entry.id} '
+          'score=${verdict.riskScore} '
+          'verdict=${verdict.verdict.name}',
     );
 
-    // 1. Write to Activity Feed
+    // 1. Write to the Activity Feed.
     try {
       if (Hive.isBoxOpen(HiveBoxes.feed)) {
         final Box<dynamic> feedBox = Hive.box<dynamic>(HiveBoxes.feed);
+
         final FeedEntry feedEntry = FeedEntry(
           id: entry.id,
           ts: DateTime.fromMillisecondsSinceEpoch(entry.ts),
           source: 'notification',
-          level: result.finalVerdict.verdict.wire,
-          score: result.finalVerdict.riskScore,
-          pattern: result.finalVerdict.patternMatched,
-          provider: result.finalVerdict.provider.provider.name,
-          titleMeta: entry.titleMeta.isNotEmpty ? entry.titleMeta : entry.pkg,
+          level: verdict.verdict.wire,
+          score: verdict.riskScore,
+          pattern: verdict.patternMatched,
+          provider: verdict.provider.provider.name,
+          titleMeta:
+          entry.titleMeta.isNotEmpty ? entry.titleMeta : entry.pkg,
         );
-        await feedBox.put(entry.id, jsonEncode(feedEntry.toJson()));
+
+        await feedBox.put(
+          entry.id,
+          jsonEncode(feedEntry.toJson()),
+        );
       }
     } catch (e) {
       AppLogger.w('QueueDrainer feed write error: $e');
     }
 
-    // 2. Family Alert hook if RED
-    if (result.finalVerdict.verdict == VerdictLevel.red) {
+    // 2. Preserve the existing Family Alert hook for RED results.
+    if (verdict.verdict == VerdictLevel.red) {
       try {
         final AuthRepo authRepo = _ref.read(authRepoProvider);
         final UserRepo userRepo = _ref.read(userRepoProvider);
         final currentUser = authRepo.currentUser;
+
         if (currentUser != null) {
           final userDoc = await userRepo.getUserDoc(currentUser.uid);
           final familyId = userDoc?['familyId'] as String?;
+
           if (familyId != null && familyId.isNotEmpty) {
             final familyRepo = _ref.read(familyRepoProvider);
+
             final event = FamilyEvent(
               id: entry.id,
               familyId: familyId,
               aboutUid: currentUser.uid,
               severity: 'RED',
-              pattern: result.finalVerdict.patternMatched,
+              pattern: verdict.patternMatched,
               ts: DateTime.now(),
             );
+
             await familyRepo.writeEvent(event);
           }
         }
@@ -168,4 +200,6 @@ class QueueDrainer {
 }
 
 final Provider<QueueDrainer> queueDrainerProvider =
-Provider<QueueDrainer>((Ref ref) => QueueDrainer(ref));
+Provider<QueueDrainer>(
+      (Ref ref) => QueueDrainer(ref),
+);
